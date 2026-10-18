@@ -391,7 +391,7 @@
       : (["new", "confirmed", "production", "ready"].indexOf(o.status) > -1 ? '<span class="c-eta none">No date</span>' : "<span></span>");
     return '<article class="card s-' + o.status + (late(o) ? " is-late" : "") + '" draggable="true" tabindex="0" data-key="' + esc(keyOf(o)) + '">' +
       '<div class="c-top"><b>' + esc(o.dealer.name) + '</b><span class="c-age">' + age(o.createdAt) + "</span></div>" +
-      '<div class="c-sub">' + esc([o.dealer.city, o.dealer.ref].filter(Boolean).join(" · ")) + (o.placedBy === "team" ? ' · <span class="c-tag">phone</span>' : "") + "</div>" +
+      '<div class="c-sub">' + esc([o.dealer.city, o.dealer.ref].filter(Boolean).join(" · ")) + (o.placedBy === "team" ? ' · <span class="c-tag">phone</span>' : "") + (o.demo ? ' · <span class="c-tag">demo</span>' : "") + "</div>" +
       '<div class="c-meta"><b>' + cartons(o) + "</b> · " + o.lines.length + (o.lines.length === 1 ? " item" : " items") + (o.extra ? " + other items" : "") + "</div>" +
       (o.truck && window.MKDTruck ? '<span class="c-truck' + (loadOf(o) > 1.0001 ? " over" : "") + '">' + MKDTruck.icon(o.truck.tyres) + esc(shortTruck(o.truck)) + " · " + Math.round(loadOf(o) * 100) + "%</span>" : "") +
       '<div class="c-foot">' + eta + '<span class="c-id">' + esc(o.id) + "</span></div></article>";

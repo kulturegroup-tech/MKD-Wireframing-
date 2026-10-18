@@ -1033,11 +1033,25 @@ button.pcard-add:hover { background: var(--kumkum-deep); border-color: var(--kum
 .dp-help { font-size: 14px; color: var(--muted); }
 .dp-help a { color: var(--ink); font-weight: 600; }
 
-.dp-top { background: #fff; border-bottom: 1px solid var(--rule); }
-.dp-top-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 24px; align-items: end; padding-block: 28px 0; }
-.dp-hello { font-size: 14px; color: var(--muted); }
-.dp-who h1 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
-.dp-meta { margin-top: 4px; padding-bottom: 20px; font-size: 14px; color: var(--muted); }
+.dp-top { position: relative; overflow: hidden; border-bottom: 1px solid var(--rule);
+  background: radial-gradient(ellipse 60% 90% at 88% -10%, rgba(240,160,32,.18), transparent 60%), linear-gradient(180deg, #fff6ea 0%, #fffdf9 100%); }
+.dp-top::after { content: "नमस्ते"; position: absolute; right: calc(var(--gutter) - .04em); bottom: -.32em; font-family: var(--display-hi); font-weight: 600; font-size: clamp(96px, 13vw, 200px); line-height: 1; color: rgba(179,32,42,.06); pointer-events: none; }
+.dp-top-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; padding-block: clamp(32px, 4.5vw, 56px) 0; }
+.dp-who { grid-column: 1; }
+.dp-namaste { font-size: clamp(38px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -.025em; animation: dp-rise .7s cubic-bezier(.2,.8,.2,1) both; }
+.dp-hi { color: var(--kumkum); }
+.dp-br { display: none; }
+.dp-pray { display: inline-block; font-size: .82em; transform-origin: 50% 85%; animation: dp-bow 1.4s ease .5s both; }
+.dp-name { color: var(--ink); }
+.dp-welcome { margin-top: 14px; max-width: 40em; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; animation: dp-rise .7s cubic-bezier(.2,.8,.2,1) .12s both; }
+.dp-welcome b { font-weight: 600; }
+.dp-meta { margin-top: 8px; font-size: 14px; color: var(--muted); animation: dp-rise .7s cubic-bezier(.2,.8,.2,1) .2s both; }
+.dp-meta b { color: var(--ink); font-weight: 600; }
+.dp-top .dp-tabs { grid-column: 1 / -1; grid-row: 2; margin-top: 22px; margin-left: -18px; }
+.dp-top .dp-out { grid-column: 2; grid-row: 1; align-self: start; margin: 6px 0 0; background: rgba(255,255,255,.7); }
+@keyframes dp-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes dp-bow { 0% { transform: none; } 25% { transform: rotate(-14deg) translateY(3px); } 45% { transform: rotate(-14deg) translateY(3px); } 70% { transform: rotate(4deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dp-namaste, .dp-welcome, .dp-meta, .dp-pray { animation: none; } }
 .dp-tabs { display: flex; gap: 4px; align-self: end; }
 .dp-tabs button { position: relative; padding: 14px 18px 18px; border: 0; background: none; cursor: pointer; font-size: 16px; font-weight: 600; color: var(--muted); }
 .dp-tabs button[aria-selected="true"] { color: var(--ink); }
@@ -1165,14 +1179,14 @@ button.pcard-add:hover { background: var(--kumkum-deep); border-color: var(--kum
   .dp-cart { position: static; scroll-margin-top: calc(var(--nav-h) + 12px); }
   .dp-lines { max-height: none; }
   .dp-top-inner { grid-template-columns: minmax(0, 1fr) auto; }
-  .dp-tabs { grid-column: 1 / -1; grid-row: 2; }
-  .dp-out { grid-column: 2; grid-row: 1; align-self: start; margin: 0; }
-  .dp-meta { padding-bottom: 0; }
   .dp-mbar { position: sticky; bottom: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px calc(-1 * var(--gutter)) 0; padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid var(--rule); box-shadow: 0 -8px 24px -16px rgba(42,29,21,.3); font-weight: 600; }
   .dp-mbar[hidden] { display: none !important; }
   .dp-mbar .btn { min-height: 46px; }
 }
 @media (max-width: 640px) {
+  .dp-br { display: inline; }
+  .dp-top::after { font-size: 104px; bottom: -.28em; }
+  .dp-top .dp-out { padding: 6px 12px; font-size: 13px; }
   .dp-item { grid-template-columns: 44px minmax(0, 1fr); gap: 10px 12px; padding: 12px 4px; }
   .dp-thumb { width: 44px; height: 44px; }
   .dp-qty { grid-column: 2; justify-items: start; justify-content: start; grid-template-columns: auto auto; align-items: center; gap: 8px; }

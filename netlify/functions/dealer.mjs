@@ -6,7 +6,7 @@
  * Dealers get their access code from the team (/admin/trade.html). */
 import { json, fail, originOf } from "../lib/http.mjs";
 import {
-  portalReady, dealerByCode, ensureDemoDealer, dealerFromRequest, makeToken, publicDealer, tooManyTries, failedTry, clearTries,
+  portalReady, dealerByCode, ensureDemoDealer, seedDemoOrders, dealerFromRequest, makeToken, publicDealer, tooManyTries, failedTry, clearTries,
   loadTradeCatalog, checkLines, createTradeOrder, saveTradeOrder, getTradeOrder, listDealerOrders, dealerView, addTradeHistory,
 } from "../lib/trade.mjs";
 import { loadCatalog } from "../lib/shop.mjs";
@@ -22,7 +22,11 @@ export default async (req, context) => {
     let storage = "ok", demo = "off";
     try { await tooManyTries("status-check"); } catch (e) { storage = "error: " + e.message; }
     if (storage === "ok" && process.env.DEMO_DEALER_CODE) {
-      try { const d = await ensureDemoDealer(); demo = d && d.active !== false ? "ready" : "switched off"; } catch (e) { demo = "error: " + e.message; }
+      try {
+        const d = await ensureDemoDealer();
+        demo = d && d.active !== false ? "ready" : "switched off";
+        if (d && !d.demoSeeded && d.active !== false) { const n = await seedDemoOrders(d, await loadTradeCatalog(originOf(req))); demo += `, ${n} sample orders added`; }
+      } catch (e) { demo = "error: " + e.message; }
     }
     return json({ ok: portalReady() && storage === "ok", ready: portalReady(), storage, demo });
   }
@@ -40,6 +44,7 @@ export default async (req, context) => {
       return fail("That code didn't work. Please check it, or call us for a new one.", 401, { field: "code" });
     }
     await clearTries(ip);
+    if (dealer.id === "DDEMO1" && !dealer.demoSeeded) { try { await seedDemoOrders(dealer, await loadTradeCatalog(originOf(req))); } catch (e) { console.error("demo orders", e.message); } }
     return json({ ok: true, token: makeToken(dealer), dealer: publicDealer(dealer) });
   }
 

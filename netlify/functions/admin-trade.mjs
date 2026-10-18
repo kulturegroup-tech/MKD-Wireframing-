@@ -22,7 +22,10 @@ export default async (req) => {
   if (!same(given, pass)) { await new Promise((r) => setTimeout(r, 600)); return fail("Wrong password.", 401); }
 
   if (req.method === "GET") {
-    const [orders, dealers] = await Promise.all([listAllTradeOrders(), listDealers()]);
+    const [all, dealers] = await Promise.all([listAllTradeOrders(), listDealers()]);
+    // the demo dealer's sample orders leave the board when the demo dealer is switched off
+    const off = new Set(dealers.filter((d) => d.active === false).map((d) => d.id));
+    const orders = all.filter((o) => !(o.demo && off.has(o.dealerId)));
     return json({ ok: true, orders, dealers, setup: { email: mailReady() } });
   }
   if (req.method !== "POST") return fail("Method not allowed", 405);

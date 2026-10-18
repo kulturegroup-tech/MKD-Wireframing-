@@ -93,6 +93,7 @@
         if (!j.ok) { err.textContent = j.error; err.hidden = false; if (j.field) { input.closest(".field").classList.add("is-bad"); input.select(); } return; }
         state.token = j.token; store.set(TOKEN, j.token);
         input.value = "";
+        window.scrollTo(0, 0);
         start();
       })
       .catch(function () { err.textContent = navigator.onLine === false ? "You seem to be offline. Please check your internet and try again." : "We couldn't reach the server. Please try again in a moment."; err.hidden = false; })
@@ -150,11 +151,26 @@
     });
   }
 
+  /* the greeting: "Namaste 🙏🏻 Sunil ji", their firm, and a line about where their orders stand */
   function fillWho() {
     var d = state.dealer;
-    $("[data-dp-contact]").textContent = d.contact ? ", " + d.contact.split(" ")[0] : "";
-    $("[data-dp-firm]").textContent = d.name;
-    $("[data-dp-meta]").textContent = [d.city, d.ref ? "Dealer no. " + d.ref : ""].filter(Boolean).join(" · ");
+    var first = (d.contact || "").trim().split(/\s+/)[0];
+    var name = first ? first + " ji" : d.name;
+    $("[data-dp-name]").textContent = name;
+    $("[data-dp-firm]").textContent = first ? d.name : "";
+    $("[data-dp-meta]").textContent = [first ? "" : null, d.city, d.ref ? "Dealer no. " + d.ref : ""].filter(function (x) { return x; }).map(function (x, i) { return (i || first ? " · " : "") + x; }).join("");
+    try { document.title = "Namaste " + name + " | Dealer orders"; } catch (e) {}
+    fillWelcome();
+  }
+  function fillWelcome() {
+    var el = $("[data-dp-welcome]"); if (!el) return;
+    var active = state.orders.filter(function (o) { return o.status !== "delivered" && o.status !== "cancelled"; });
+    var dated = active.filter(function (o) { return o.eta; }).sort(function (a, b) { return a.eta < b.eta ? -1 : 1; });
+    if (active.length) {
+      el.innerHTML = "<b>" + active.length + (active.length === 1 ? " order" : " orders") + " on the way.</b> " +
+        (dated.length ? "Next delivery expected " + esc(day(dated[0].eta)) + "." : "We'll share the delivery date as soon as it's confirmed.");
+    } else if (state.orders.length) el.textContent = "Good to see you again. What would you like to order today?";
+    else el.textContent = "Welcome to your dealer portal. Pick your products below, or fill a whole truck.";
   }
 
   /* ---------- tabs ---------- */
@@ -424,6 +440,7 @@
       '<button class="link" type="button" data-again="' + esc(o.id) + '">Order again</button></li>';
   }
   function renderOrders() {
+    fillWelcome();
     var active = state.orders.filter(isActive), past = state.orders.filter(function (o) { return !isActive(o); });
     var c = $("[data-dp-active-count]"); c.textContent = active.length; c.hidden = !active.length;
     var html = "";

@@ -254,3 +254,62 @@ export function dealerView(o) {
   const { internal, history, ...rest } = o;
   return { ...rest, history: (history || []).filter((h) => !h.private).map(({ at, text }) => ({ at, text })) };
 }
+
+/* ---------------- sample orders for the demo dealer ----------------
+ * So the portal and the board can be shown with orders at every stage (Received, In production,
+ * Dispatched, Delivered), with trucks, cartons and jholas. Added once, only to the demo dealer;
+ * when the demo dealer is switched off, its orders leave the board too. */
+export async function seedDemoOrders(dealer, cat) {
+  if (!dealer || dealer.id !== "DDEMO1" || dealer.demoSeeded) return 0;
+  const items = Object.values(cat.byId);
+  const find = (words, unit) => items.find((i) => (!unit || (i.unit || "carton") === unit) && words.every((w) => i.name.toLowerCase().includes(w)));
+  const lines = (spec) => spec.map(([words, qty, unit]) => {
+    const p = find(words, unit) || items.find((i) => (i.unit || "carton") === (unit || "carton"));
+    return p ? { id: p.id, name: p.name, brand: p.brand, format: p.format || "", carton: p.carton || "", unit: p.unit === "jhola" ? "jhola" : "carton", image: p.image || "", qty } : null;
+  }).filter(Boolean).filter((l, i, a) => a.findIndex((x) => x.id === l.id) === i);
+  const truck = (id) => { const t = (cat.trucks || []).find((x) => x.id === id); return t ? { id: t.id, name: t.name, tyres: t.tyres, cartons: t.cartons, jholas: t.jholas } : null; };
+  const DAY = 86400000, now = Date.now();
+  const ts = (daysAgo, hour = 11) => { const d = new Date(now - daysAgo * DAY); d.setUTCHours(hour - 5, 30, 0, 0); return new Date(Math.min(d.getTime(), now - 90 * 60000 + (21 - daysAgo) * 1000)).toISOString(); };
+  const date = (daysFromToday) => new Date(now + 5.5 * 3600000 + daysFromToday * DAY).toISOString().slice(0, 10);
+  const fmt = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const base = { name: dealer.name, contact: dealer.contact || "", city: dealer.city || "", state: dealer.state || "", ref: dealer.ref || "", phone: dealer.phone || "", email: "" };
+  const make = (o) => {
+    const createdAt = ts(o.ago, o.hour);
+    const order = {
+      id: newTradeOrderId(new Date(createdAt)), dealerId: dealer.id, dealer: base, demo: true,
+      lines: o.lines, extra: o.extra || "", note: o.note || "", poRef: o.poRef || "",
+      truck: o.truck, load: truckLoad(o.lines, o.truck), status: o.status, eta: o.eta || "", message: o.message || "", internal: "",
+      dispatch: { transporter: "", lr: "", vehicle: "", invoice: "", date: "", ...(o.dispatch || {}) },
+      placedBy: o.by || "dealer", createdAt, history: o.history.map(([daysAgo, by, text]) => ({ at: ts(daysAgo, 15), by, text })),
+    };
+    order.history[0].at = createdAt;
+    return order;
+  };
+  const etaA = date(2), etaB = date(6), etaC = date(-12);
+  const orders = [
+    make({ ago: 0, hour: 10, status: "new", truck: null,
+      lines: lines([[["hexa ziyarat"], 40], [["tiranga premium agarbatti zipper"], 25], [["tiranga sai shraddha"], 30]]),
+      note: "Please send with the next truck to Lucknow.",
+      history: [[0, "dealer", "Order placed"]] }),
+    make({ ago: 2, status: "production", truck: truck("16-tyre"), poRef: "DT/PO/318", eta: etaB,
+      lines: lines([[["tiranga mogra incense sticks (20"], 400], [["tiranga gulab incense sticks (20"], 350], [["tiranga sandal incense sticks (20"], 300], [["tiranga asim loban"], 150], [["lavender premium dhoop sticks (10"], 80, "jhola"]]),
+      message: `Confirmed. Mogra and Gulab are being packed now; we'll dispatch by ${fmt(date(4))}.`,
+      history: [[2, "dealer", "Order placed"], [1, "team", "Moved to Confirmed"], [1, "team", `Expected delivery set to ${fmt(etaB)}`], [0, "team", "Moved to In production"]] }),
+    make({ ago: 5, status: "dispatched", truck: truck("14-tyre"), poRef: "DT/PO/311", eta: etaA,
+      lines: lines([[["tiranga mogra incense sticks (20"], 300], [["tiranga gulab incense sticks (20"], 250], [["tiranga ziyarat incense sticks (20"], 200], [["gugal premium dhoop sticks (10"], 120, "jhola"]]),
+      message: "Dispatched from Kanpur this morning. The driver will call before unloading.",
+      dispatch: { transporter: "VRL Logistics", lr: "VRL884512", vehicle: "UP78 HT 4417", invoice: "MKD/26-27/1184", date: date(-1) },
+      history: [[5, "dealer", "Order placed"], [4, "team", "Moved to Confirmed"], [4, "team", `Expected delivery set to ${fmt(etaA)}`], [3, "team", "Moved to In production"], [1, "team", "Moved to Dispatched"], [1, "team", "Dispatch details updated"]] }),
+    make({ ago: 21, status: "delivered", truck: truck("10-tyre"), poRef: "DT/PO/296", eta: etaC,
+      lines: lines([[["tiranga ziyarat incense sticks (20"], 400], [["tiranga rajnigandha incense sticks (20"], 300], [["mogra premium dhoop sticks (10"], 100, "jhola"]]),
+      dispatch: { transporter: "Shree Ram Transport", lr: "SRT220931", vehicle: "UP78 FT 2209", invoice: "MKD/26-27/1102", date: date(-14) },
+      history: [[21, "dealer", "Order placed"], [20, "team", "Moved to Confirmed"], [18, "team", "Moved to In production"], [14, "team", "Moved to Dispatched"], [12, "team", "Moved to Delivered"]] }),
+  ];
+  for (const o of orders) await orders_().setJSON(`${o.dealerId}/${o.id}`, { ...o, updatedAt: o.history[o.history.length - 1].at });
+  dealer.demoSeeded = true;
+  if (!dealer.contact || dealer.contact === "Demo Dealer") dealer.contact = "Ramesh Agarwal";
+  dealer.updatedAt = new Date().toISOString();
+  await dealers().setJSON(dealer.id, dealer);
+  return orders.length;
+}
+const orders_ = () => orders();

@@ -40,9 +40,9 @@ export function buildDealerPage() {
     <div class="dp-top">
       <div class="wrap dp-top-inner">
         <div class="dp-who">
-          <p class="dp-hello">Namaste<span data-dp-contact></span></p>
-          <h1 data-dp-firm></h1>
-          <p class="dp-meta" data-dp-meta></p>
+          <h1 class="dp-namaste"><span class="dp-hi">Namaste</span> <span class="dp-pray" aria-hidden="true">🙏🏻</span><br class="dp-br"> <span class="dp-name" data-dp-name></span></h1>
+          <p class="dp-welcome" data-dp-welcome></p>
+          <p class="dp-meta"><b data-dp-firm></b><span data-dp-meta></span></p>
         </div>
         <div class="dp-tabs" role="tablist" aria-label="Dealer portal">
           <button type="button" role="tab" aria-selected="true" data-dp-tab="new">New order</button>
