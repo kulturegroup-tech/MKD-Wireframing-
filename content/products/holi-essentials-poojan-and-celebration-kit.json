@@ -22,5 +22,6 @@
   "badge": "Holi",
   "featured": false,
   "order": 100,
-  "published": true
+  "published": true,
+  "season_until": "2026-03-05"
 }

@@ -12,6 +12,7 @@ import { buildSite } from "./build-site.mjs";
 import { buildShopPages } from "./build-shop-pages.mjs";
 import { buildDealerPage } from "./build-dealer-page.mjs";
 import { readProducts } from "./build-products.mjs";
+import { buildCardImages } from "./card-images.mjs";
 
 const COPY = [
   "index.html", "products.html", "selections.html", "404.html",
@@ -28,6 +29,7 @@ for (const item of COPY) {
 
 const fields = buildPages();      // page text and images first, so later steps work on the final pages
 const products = buildProducts();
+const cards = await buildCardImages(readProducts());   // consistent 4:5 card pictures for the shop grid
 const helpPages = buildShopPages();
 buildDealerPage();
 const stories = buildStories();
@@ -43,4 +45,4 @@ ${urls.map((u) => `  <url><loc>${DOMAIN}${u}</loc></url>`).join("\n")}
 </urlset>
 `);
 
-console.log(`Built dist/: ${fields} editable text and image spots, ${products} products (with pages), ${helpPages.length} help pages, ${stories.length} stories, ${site.leaders} leaders, ${site.awards} awards.`);
+console.log(`Built dist/: ${fields} editable text and image spots, ${products} products (with pages, ${cards.made + cards.cached} card images${cards.failed ? `, ${cards.failed} fell back to the original` : ""}), ${helpPages.length} help pages, ${stories.length} stories, ${site.leaders} leaders, ${site.awards} awards.`);

@@ -37,6 +37,8 @@ export const SHOP_DEFAULTS = {
   manufacturer: "Maa Kamakhya Darbar Fragrances (India) Pvt. Ltd., 368, Harris Ganj, Cantt, Kanpur 208004, Uttar Pradesh",
 };
 
+// the shop's date in India (seasonal badges switch off the day after their season ends)
+const TODAY = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const num = (v) => (v === "" || v === null || v === undefined || isNaN(+v) ? null : +v);
 // photoshoot pictures (…-shoot-N.webp) fill their frame; older white-background packshots sit inside it
 const isShoot = (src) => /-shoot-\d+\.\w+$/.test(String(src || ""));
@@ -55,6 +57,12 @@ function normalise(p, id) {
   const category = CATEGORIES.some((c) => c.slug === p.category) ? p.category : "agarbatti";
   const images = (Array.isArray(p.images) ? p.images : p.images ? [p.images] : []).filter(Boolean).map((src) => rel(src));
   const productInStock = yes(p.in_stock);
+  // a seasonal product (Diwali kit, Holi kit) stops being featured and drops its badge once its season ends
+  const seasonUntil = /^\d{4}-\d{2}-\d{2}/.test(String(p.season_until || "")) ? String(p.season_until).slice(0, 10) : "";
+  const seasonOver = !!seasonUntil && TODAY > seasonUntil;
+  // shop cards use a normalised copy of the packshot (scripts/card-images.mjs); photoshoot pictures show on hover
+  const cardSrc = images.find((src) => !isShoot(src)) || images[0] || null;
+  const hover = images.find(isShoot) || null;
   // sizes/packs: a list in the admin, or the single price on the product
   let variants = (Array.isArray(p.variants) ? p.variants : [])
     .map((v) => ({ label: String(v?.label || "").trim(), price: num(v?.price), mrp: num(v?.mrp), inStock: productInStock && yes(v?.in_stock) }))
@@ -67,14 +75,14 @@ function normalise(p, id) {
   const cheapest = (buyable.length ? buyable : variants).reduce((a, v) => (!a || v.price < a.price ? v : a), null);
   return {
     id, name: p.name, hindi: p.hindi || "", brand: p.brand || "Tiranga", category,
-    format: p.format || "", description: p.description || "", badge: (p.badge || "").trim(),
-    image: images[0] || null, images, pack: !!p.packshot && !isShoot(images[0]), packshots: !!p.packshot, shoot: images.some(isShoot),
+    format: p.format || "", description: p.description || "", badge: seasonOver ? "" : (p.badge || "").trim(), seasonUntil,
+    image: images[0] || null, images, card: cardSrc ? `uploads/products/cards/${id}.webp` : null, cardSrc, hover: hover && hover !== cardSrc ? hover : null, pack: !!p.packshot && !isShoot(images[0]), packshots: !!p.packshot, shoot: images.some(isShoot),
     url: `product/${id}.html`,
     variants,
     price: cheapest ? { amount: cheapest.price, regular: variants.length === 1 ? cheapest.mrp : null, currency: "INR", from: variants.length > 1 || !!p.price_from } : null,
     sellable: variants.length > 0,
     inStock: buyable.length > 0,
-    featured: !!p.featured,
+    featured: !!p.featured && !seasonOver,
     order: num(p.order) ?? 999,
     oldUrl: (p.old_url || "").trim(),
     // dealer portal: on unless switched off (bulk packs are for the online shop); trade-only items are hidden from the shop
@@ -138,8 +146,8 @@ function priceHtml(p) {
 
 /** Product card, the same markup products.js draws on the shop page. */
 export function cardHtml(p, prefix = "") {
-  const visual = p.image
-    ? `<span class="pcard-visual${p.pack ? " is-pack" : p.shoot ? " is-shoot" : ""}"><img src="${esc(prefix + p.image)}" alt="${esc(p.name)}" loading="lazy">${p.badge ? `<span class="pcard-tag">${esc(p.badge)}</span>` : ""}${p.sellable && !p.inStock ? '<span class="pcard-sold">Sold out</span>' : ""}</span>`
+  const visual = p.card
+    ? `<span class="pcard-visual"${p.hover ? ` data-hover="${esc(prefix + p.hover)}"` : ""}><img src="${esc(prefix + p.card)}" alt="${esc(p.name)}" loading="lazy" width="720" height="900">${p.badge ? `<span class="pcard-tag">${esc(p.badge)}</span>` : ""}${p.sellable && !p.inStock ? '<span class="pcard-sold">Sold out</span>' : ""}</span>`
     : `<span class="pcard-visual ${p.brand === "Tiranga" ? "brand-tiranga-bg" : "brand-sacred-bg"}"><span class="dev" lang="hi">${esc(p.hindi || p.name)}</span>${p.badge ? `<span class="pcard-tag">${esc(p.badge)}</span>` : ""}</span>`;
   const action = !p.sellable
     ? `<a class="pcard-add is-quiet" href="${prefix}${p.url}">See details</a>`
@@ -151,7 +159,7 @@ export function cardHtml(p, prefix = "") {
   return `<article class="pcard">
   <a class="pcard-link" href="${prefix}${p.url}">
     ${visual}
-    <span class="pcard-meta"><span class="pcard-brand">${esc(p.brand)}</span><span class="pcard-name">${esc(p.name)}</span><span class="pcard-format">${esc(p.format || catName(p.category))}</span>${p.price ? `<span class="pcard-price">${priceHtml(p)}</span>` : ""}</span>
+    <span class="pcard-meta"><span class="pcard-name">${esc(p.name)}</span><span class="pcard-sub"><span class="pcard-brand">${esc(p.brand)}</span> · ${esc(p.format || catName(p.category))}</span>${p.price ? `<span class="pcard-price">${priceHtml(p)}</span>` : ""}</span>
   </a>
   ${action}
 </article>`;
@@ -248,8 +256,12 @@ export function buildProducts() {
     phone: shop.phone, whatsapp: shop.whatsapp, dispatch_note: shop.dispatch_note, delivery_note: shop.delivery_note,
     order_email: shop.order_email,
   };
-  const out = products.map(({ oldUrl, order, published, trade, carton, unit, ...p }) => p);
-  writeFileSync(join(DIST, "products.json"), JSON.stringify({ source: "cms", updated: new Date().toISOString(), categories: CATEGORIES, products: out }, null, 2));
+  const out = products.map(({ oldUrl, order, published, trade, carton, unit, cardSrc, ...p }) => p);
+  const page = (readJson(join(CONTENT, "site", "home.json"), {}) || {}).products_page || {};
+  const editorial = (Array.isArray(page.editorial) ? page.editorial : [])
+    .filter((e) => e && e.image && e.heading)
+    .map((e) => ({ image: rel(e.image), heading: String(e.heading), text: String(e.text || ""), link: String(e.link || ""), link_label: String(e.link_label || "") }));
+  writeFileSync(join(DIST, "products.json"), JSON.stringify({ source: "cms", updated: new Date().toISOString(), categories: CATEGORIES, editorial, products: out }, null, 2));
   writeFileSync(join(DIST, "shop.json"), JSON.stringify(publicShop, null, 2));
 
   // the dealer portal's list (dealers.html): no prices, ordered by the carton

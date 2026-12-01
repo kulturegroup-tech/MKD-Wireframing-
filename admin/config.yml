@@ -111,7 +111,8 @@ collections:
       - { label: In stock, name: in_stock, widget: boolean, default: true, required: false, hint: Turn off to show the product as Sold out. }
       - { label: Old store link, name: old_url, widget: string, required: false, hint: "The product's address on the old WooCommerce store, so that link (and its Google ranking) forwards here. For example: https://tirangaagarbatti.com/product/…/" }
       - { label: Card badge, name: badge, widget: string, required: false, hint: "A short label on the product card, for example Diwali, Holi or New. Leave empty for none." }
-      - { label: Featured, name: featured, widget: boolean, default: false, required: false, hint: Featured products are shown first. }
+      - { label: Featured, name: featured, widget: boolean, default: false, required: false, hint: "Featured products open the shop, in their sort order. Keep this to your current bestsellers (about 8)." }
+      - { label: Season ends, name: season_until, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "For seasonal items such as Diwali or Holi kits. After this date the product is no longer featured and its card badge is hidden. Leave empty for year-round products." }
       - { label: Sort order, name: order, widget: number, value_type: int, default: 100, required: false, hint: Lower numbers are shown first. }
       - { label: Show in the online shop, name: published, widget: boolean, default: true, hint: "Turn off for trade-only items that dealers can order but customers can't buy online." }
       - { label: Dealers can order, name: trade, widget: boolean, default: true, required: false, hint: "Shows this product in the dealer order portal (dealers.html). Dealers order by the carton or jhola and see no prices." }
@@ -416,7 +417,19 @@ collections:
             collapsed: true
             fields:
               - { label: Heading, name: heading, widget: string, required: false }
-              - { label: Intro, name: lede, widget: text, required: false }
+              - { label: Intro, name: lede, widget: text, required: false, hint: "Keep it to one line so products show on the first screen." }
+              - label: Photo tiles in the shop grid
+                name: editorial
+                widget: list
+                required: false
+                summary: "{{fields.heading}}"
+                hint: "Wide photo tiles placed between products when shoppers browse everything. Two work well."
+                fields:
+                  - { label: Photo, name: image, widget: image }
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Text, name: text, widget: string, required: false }
+                  - { label: Link, name: link, widget: string, required: false, hint: "A category, for example #jar or #bambooless, or a product page." }
+                  - { label: Link text, name: link_label, widget: string, required: false }
       - name: leaders
         label: Leadership
         file: content/site/leaders.json

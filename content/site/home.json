@@ -259,6 +259,22 @@
   ],
   "products_page": {
     "heading": "Shop",
-    "lede": "Agarbatti, dhoop, havan cups and poojan kits from Tiranga and Sacred, made in our own plants in Kanpur. Order online with delivery across India, or ask us about bulk supply."
+    "lede": "Agarbatti, dhoop and havan cups from Tiranga and Sacred, made in Kanpur and delivered across India.",
+    "editorial": [
+      {
+        "image": "/uploads/products/sacred-aroma-premium-dhoop-sticks-jar-75-gram-shoot-1.webp",
+        "heading": "Dhoop stick jars",
+        "text": "Sixteen fragrances in jars that sit neatly on the mandir shelf.",
+        "link": "#jar",
+        "link_label": "Shop jar packs"
+      },
+      {
+        "image": "/uploads/products/gulab-bambooless-incense-sticks-shoot-1.webp",
+        "heading": "Bambooless sticks",
+        "text": "Made without a bamboo core, so the whole stick is fragrance.",
+        "link": "#bambooless",
+        "link_label": "Shop bambooless sticks"
+      }
+    ]
   }
 }

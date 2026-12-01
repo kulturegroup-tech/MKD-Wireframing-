@@ -36,6 +36,15 @@ Customers add products to the cart (kept in their browser), check out with their
 | `/admin/orders.html` | **Your orders.** New orders to pack and ship, payment status, add the courier and tracking number (the customer is emailed), print a packing slip, download a CSV for Shiprocket or accounts. |
 | Admin → Home page → **Shop settings** | Delivery charge, free delivery amount, cash on delivery on/off, COD charge and limit, contact numbers. |
 | Admin → **Help pages** | Shipping, returns, terms, privacy, contact. |
+| Admin → Products → **Featured** + **Sort order** | The products that open the shop. Keep it to your current bestsellers (about 8, two rows). |
+| Admin → Products → **Season ends** | For Diwali, Holi and other seasonal items: after this date the product steps back from the front and its badge disappears. |
+| Admin → Home page → Products page header → **Photo tiles** | The wide photoshoot tiles placed between products on the shop page. |
+
+**Shop pictures.** Each product card shows a tidy copy of the product's packshot, made during the build
+(`scripts/card-images.mjs`): packshots on a plain background are trimmed and placed at the same size on a 4:5 tile, other
+photos get the same 4:5 crop. Colours are never changed. Photoshoot pictures (files named `…-shoot-N.webp`) appear when
+a shopper points at the card, and lead the gallery on the product page. A product whose only photo was taken in a room
+will look different from the rest until it gets a proper packshot.
 
 ### Switching the shop on (Netlify → Site configuration → Environment variables)
 
