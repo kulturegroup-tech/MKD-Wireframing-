@@ -29,7 +29,7 @@
   function card(p) {
     var tag = p.badge ? '<span class="pcard-tag">' + esc(p.badge) + "</span>" : "";
     var visual = p.image
-      ? '<span class="pcard-visual' + (p.pack ? " is-pack" : "") + '"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' + tag +
+      ? '<span class="pcard-visual' + (p.pack ? " is-pack" : p.shoot ? " is-shoot" : "") + '"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' + tag +
         (p.sellable && !p.inStock ? '<span class="pcard-sold">Sold out</span>' : "") + "</span>"
       : '<span class="pcard-visual ' + (p.brand === "Tiranga" ? "brand-tiranga-bg" : "brand-sacred-bg") + '"><span class="dev" lang="hi">' + esc(p.hindi || p.name) + "</span>" + tag + "</span>";
     var action = !p.sellable ? '<a class="pcard-add is-quiet" href="' + esc(p.url) + '">See details</a>'

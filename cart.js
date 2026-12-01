@@ -204,6 +204,7 @@
     $$("[data-pdp-thumb]", pdp).forEach(function (b) {
       b.addEventListener("click", function () {
         main.src = b.getAttribute("data-pdp-thumb");
+        main.parentNode.classList.toggle("is-pack", b.hasAttribute("data-pdp-pack"));
         $$("[data-pdp-thumb]", pdp).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       });
     });

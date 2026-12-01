@@ -561,9 +561,11 @@ h3 { font-size: clamp(21px, 1.7vw, 26px); line-height: 1.2; }
 .catalog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .pcard { display: flex; flex-direction: column; text-align: left; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; overflow: hidden; transition: border-color .2s ease, transform .3s cubic-bezier(.2,.7,0,1), box-shadow .3s ease; }
 .pcard:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 16px 40px rgba(42,29,21,.1); }
-.pcard-visual { position: relative; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; background: var(--ash); }
+.pcard-visual { position: relative; aspect-ratio: 4 / 5; display: grid; place-items: center; overflow: hidden; background: var(--ash); }
 .pcard-visual img { width: 100%; height: 100%; object-fit: cover; }
 .pcard-visual.is-pack img { object-fit: contain; padding: 18px; background: #fff; }
+/* photoshoot pictures are portrait with the product in the lower part of the frame; keep it in view */
+.pcard-visual.is-shoot img { object-position: 50% 78%; }
 .pcard-visual .dev { font-size: clamp(28px, 2.4vw, 38px); line-height: 1.15; text-align: center; padding: 0 16px; }
 .brand-tiranga-bg { background: #fdf1e4; }
 .brand-tiranga-bg .dev { color: var(--kumkum); }
@@ -829,6 +831,8 @@ button.pcard-add:hover { background: var(--kumkum-deep); border-color: var(--kum
 .pdp-main img { width: 100%; height: 100%; object-fit: cover; }
 .pdp-main.is-pack { background: #fff; border: 1px solid var(--rule); }
 .pdp-main.is-pack img { object-fit: contain; padding: clamp(20px, 4vw, 48px); }
+.pdp-main.has-shoot { aspect-ratio: 4 / 5; }
+.pdp-main.has-shoot:not(.is-pack) img { object-position: 50% 60%; }
 .pdp-type .dev { font-size: clamp(56px, 7vw, 104px); text-align: center; line-height: 1.1; padding: 24px; }
 .pdp-thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
 .pdp-thumbs button { width: 76px; height: 76px; padding: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; background: #fff; cursor: pointer; }

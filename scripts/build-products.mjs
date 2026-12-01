@@ -38,6 +38,8 @@ export const SHOP_DEFAULTS = {
 };
 
 const num = (v) => (v === "" || v === null || v === undefined || isNaN(+v) ? null : +v);
+// photoshoot pictures (…-shoot-N.webp) fill their frame; older white-background packshots sit inside it
+const isShoot = (src) => /-shoot-\d+\.\w+$/.test(String(src || ""));
 const yes = (v, dflt = true) => (v === undefined || v === null || v === "" ? dflt : v === true || v === "true");
 const inr = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
@@ -66,7 +68,7 @@ function normalise(p, id) {
   return {
     id, name: p.name, hindi: p.hindi || "", brand: p.brand || "Tiranga", category,
     format: p.format || "", description: p.description || "", badge: (p.badge || "").trim(),
-    image: images[0] || null, images, pack: !!p.packshot,
+    image: images[0] || null, images, pack: !!p.packshot && !isShoot(images[0]), packshots: !!p.packshot, shoot: images.some(isShoot),
     url: `product/${id}.html`,
     variants,
     price: cheapest ? { amount: cheapest.price, regular: variants.length === 1 ? cheapest.mrp : null, currency: "INR", from: variants.length > 1 || !!p.price_from } : null,
@@ -137,7 +139,7 @@ function priceHtml(p) {
 /** Product card, the same markup products.js draws on the shop page. */
 export function cardHtml(p, prefix = "") {
   const visual = p.image
-    ? `<span class="pcard-visual${p.pack ? " is-pack" : ""}"><img src="${esc(prefix + p.image)}" alt="${esc(p.name)}" loading="lazy">${p.badge ? `<span class="pcard-tag">${esc(p.badge)}</span>` : ""}${p.sellable && !p.inStock ? '<span class="pcard-sold">Sold out</span>' : ""}</span>`
+    ? `<span class="pcard-visual${p.pack ? " is-pack" : p.shoot ? " is-shoot" : ""}"><img src="${esc(prefix + p.image)}" alt="${esc(p.name)}" loading="lazy">${p.badge ? `<span class="pcard-tag">${esc(p.badge)}</span>` : ""}${p.sellable && !p.inStock ? '<span class="pcard-sold">Sold out</span>' : ""}</span>`
     : `<span class="pcard-visual ${p.brand === "Tiranga" ? "brand-tiranga-bg" : "brand-sacred-bg"}"><span class="dev" lang="hi">${esc(p.hindi || p.name)}</span>${p.badge ? `<span class="pcard-tag">${esc(p.badge)}</span>` : ""}</span>`;
   const action = !p.sellable
     ? `<a class="pcard-add is-quiet" href="${prefix}${p.url}">See details</a>`
@@ -161,8 +163,8 @@ function productPage(p, all, shop, shell) {
   const first = p.variants.find((v) => v.inStock) || p.variants[0];
   const off = first && first.mrp ? Math.round((1 - first.price / first.mrp) * 100) : 0;
   const gallery = imgs.length
-    ? `<figure class="pdp-main${p.pack ? " is-pack" : ""}"><img src="${esc(P + imgs[0])}" alt="${esc(p.name)}" data-pdp-main></figure>
-      ${imgs.length > 1 ? `<div class="pdp-thumbs" role="group" aria-label="Photos">${imgs.map((src, i) => `<button type="button" aria-label="Photo ${i + 1}" aria-pressed="${i === 0}" data-pdp-thumb="${esc(P + src)}"><img src="${esc(P + src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}`
+    ? `<figure class="pdp-main${p.pack ? " is-pack" : ""}${p.shoot ? " has-shoot" : ""}"><img src="${esc(P + imgs[0])}" alt="${esc(p.name)}" data-pdp-main></figure>
+      ${imgs.length > 1 ? `<div class="pdp-thumbs" role="group" aria-label="Photos">${imgs.map((src, i) => `<button type="button" aria-label="Photo ${i + 1}" aria-pressed="${i === 0}" data-pdp-thumb="${esc(P + src)}"${p.packshots && !isShoot(src) ? " data-pdp-pack" : ""}><img src="${esc(P + src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}`
     : `<figure class="pdp-main pdp-type ${p.brand === "Tiranga" ? "brand-tiranga-bg" : "brand-sacred-bg"}"><span class="dev" lang="hi">${esc(p.hindi || p.name)}</span></figure>`;
 
   const variantPicker = p.variants.length > 1
@@ -254,7 +256,7 @@ export function buildProducts() {
   const catIndex = (s) => CATEGORIES.findIndex((c) => c.slug === s);
   const trade = readAllProducts().filter((p) => p.trade)
     .sort((a, b) => (catIndex(a.category) - catIndex(b.category)) || ((a.brand === "Tiranga" ? 0 : 1) - (b.brand === "Tiranga" ? 0 : 1)) || a.name.localeCompare(b.name))
-    .map((p) => ({ id: p.id, name: p.name, hindi: p.hindi, brand: p.brand, category: p.category, format: p.format, carton: p.carton, unit: p.unit, image: p.image }));
+    .map((p) => ({ id: p.id, name: p.name, hindi: p.hindi, brand: p.brand, category: p.category, format: p.format, carton: p.carton, unit: p.unit, image: p.images.find((src) => !isShoot(src)) || p.image }));
   const usedCats = new Set(trade.map((t) => t.category));
   writeFileSync(join(DIST, "trade.json"), JSON.stringify({ updated: new Date().toISOString(), categories: CATEGORIES.filter((c) => usedCats.has(c.slug)), trucks: readTrucks(), items: trade }));
 
