@@ -1303,3 +1303,22 @@ button.pcard-add:hover { background: var(--kumkum-deep); border-color: var(--kum
   .dp-mbar .btn { white-space: nowrap; padding: 0 18px; }
   .dp-mbar-truck { margin-right: 0; flex-shrink: 0; }
 }
+
+/* ---------- big statement lines + scroll-linked word reveal (reveal.js) ---------- */
+.statement { font-family: var(--display); font-weight: 500; font-size: clamp(26px, 3.4vw, 50px); line-height: 1.16; letter-spacing: -0.012em; color: var(--ink); max-width: 23em; margin: calc(-1 * clamp(16px, 2.4vw, 40px)) 0 clamp(56px, 6vw, 96px); }
+/* words only dim once the script has split them, so the text shows in full without JavaScript */
+[data-reveal].is-revealing .rw { color: var(--rw-dim, #d2d2d7); transition: color .4s ease; }
+[data-reveal].is-revealing .rw.is-lit { color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal].is-revealing .rw { color: inherit; transition: none; }
+}
+
+/* ---------- award photos ---------- */
+.award-photo { grid-column: 2; margin: 4px 0 0; max-width: 30rem; aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; background: var(--rule); }
+.award-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 1021px) {
+  .press { position: sticky; top: 96px; }   /* keeps the press list in view beside the longer award list */
+}
+@media (max-width: 640px) {
+  .award-photo { grid-column: 1; max-width: none; }
+}

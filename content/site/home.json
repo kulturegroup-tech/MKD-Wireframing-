@@ -39,6 +39,17 @@
         "lead_until": ""
       },
       {
+        "image": "/uploads/site/dharma-yogi-of-the-year.webp",
+        "image_mobile": "/uploads/site/dharma-yogi-of-the-year-mobile.webp",
+        "banner": false,
+        "link": "#awards",
+        "caption": "Dharma Yogi of the Year: our Managing Director, Pandit Narendra Sharma.",
+        "alt": "Pandit Narendra Sharma on stage at the Sanmarg Business Awards, North Bengal, 2nd Edition, where he was named Dharma Yogi of the Year",
+        "focus": "upper",
+        "until": "",
+        "lead_until": ""
+      },
+      {
         "image": "/brand/plant-two.webp",
         "image_mobile": "",
         "banner": false,
@@ -202,7 +213,8 @@
   },
   "awards": {
     "heading": "Awards and media",
-    "lede": "Recognition for the house, and the conversations its people are part of."
+    "lede": "Recognition for the house, and the conversations its people are part of.",
+    "statement": "Trust is earned one morning prayer at a time. Tiranga was named India's Most Trusted Brand in 2017, and Pandit Narendra Sharma has been honoured as Dharma Yogi of the Year."
   },
   "pushkar": {
     "heading": "Official agarbatti partner of the Pushkar Mahayagya",

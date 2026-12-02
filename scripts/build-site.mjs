@@ -19,9 +19,10 @@ export function buildSite() {
             ${l.link_url && l.link_label ? `<a class="link" href="${esc(rel(l.link_url))}">${esc(l.link_label)}</a>` : ""}
           </div>
         </article>`).join("\n"));
-  index = fill(index, "awards", awards.map((a) => `          <article class="award">
+  index = fill(index, "awards", awards.map((a) => `          <article class="award${a.photo ? " has-photo" : ""}">
             <span class="award-year">${esc(a.year)}</span>
-            <div><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ""}</div>
+            <div><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ""}</div>${a.photo ? `
+            <figure class="award-photo"><img src="${esc(rel(a.photo))}" alt="${esc(a.photo_alt || a.title)}" loading="lazy"></figure>` : ""}
           </article>`).join("\n"));
 
   // Diwali kit: order link and countdown text on the home page

@@ -1,14 +1,32 @@
 {
   "awards": [
     {
+      "year": "Honour",
+      "title": "Dharma Yogi of the Year",
+      "text": "Pandit Narendra Sharma, our Managing Director, at the Sanmarg Business Awards, North Bengal, 2nd Edition.",
+      "photo": "/uploads/site/dharma-yogi-of-the-year.webp",
+      "photo_alt": "Pandit Narendra Sharma on stage at the Sanmarg Business Awards, North Bengal, 2nd Edition"
+    },
+    {
+      "year": "2017",
+      "title": "India's Most Trusted Brand Award",
+      "text": "Tiranga Agarbatti, in the FMCG category.",
+      "photo": "/uploads/site/most-trusted-brand-2017.webp",
+      "photo_alt": "Pandit Narendra Sharma receiving the India's Most Trusted Brand Award 2017 certificate and trophy for Tiranga Agarbatti"
+    },
+    {
       "year": "2017",
       "title": "India's No. 1 Brands Award",
-      "text": "Tiranga Agarbatti, at the IBC Corporate Awards, The Leela, Mumbai. Selected through the Brand Research Report by MRG."
+      "text": "Tiranga Agarbatti, at the IBC Corporate Awards, The Leela, Mumbai. Selected through the Brand Research Report by MRG.",
+      "photo": "",
+      "photo_alt": ""
     },
     {
       "year": "Partner",
       "title": "Official agarbatti partner of the Pushkar Mahayagya",
-      "text": "One of the largest yagyas of its kind, held across a 10.5-acre yagya shala."
+      "text": "One of the largest yagyas of its kind, held across a 10.5-acre yagya shala.",
+      "photo": "",
+      "photo_alt": ""
     }
   ]
 }

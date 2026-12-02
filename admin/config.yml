@@ -375,6 +375,7 @@ collections:
             fields:
               - { label: Heading, name: heading, widget: string, required: false }
               - { label: Intro, name: lede, widget: text, required: false }
+              - { label: Big statement, name: statement, widget: text, required: false, hint: "Large line above the awards. Its words light up one by one as visitors scroll." }
           - label: Pushkar Mahayagya band
             name: pushkar
             widget: object
@@ -453,6 +454,8 @@ collections:
         label: Awards
         file: content/site/awards.json
         format: json
+        media_folder: /uploads/site
+        public_folder: /uploads/site
         fields:
           - label: Awards
             name: awards
@@ -462,6 +465,8 @@ collections:
               - { label: Year (or a word like Partner), name: year, widget: string }
               - { label: Award, name: title, widget: string }
               - { label: Details, name: text, widget: text, required: false }
+              - { label: Photo (optional), name: photo, widget: image, required: false, hint: "A photo from the ceremony. Shown beside the award, cropped to 3:2." }
+              - { label: What the photo shows, name: photo_alt, widget: string, required: false }
       - name: diwali
         label: Diwali kit offer
         file: content/site/diwali.json

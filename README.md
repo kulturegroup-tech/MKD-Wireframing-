@@ -107,6 +107,7 @@ Anyone with write access to this GitHub repo (GitHub → the repo → Settings �
 | --- | --- |
 | `index.html`, `products.html`, `selections.html`, `404.html` | Page templates. Plain HTML; `<!-- build:name -->` markers are filled in by the build. |
 | `styles.css`, `site.js`, `products.js` | Shared styles and behaviour (GSAP from cdnjs for scroll scenes). |
+| `reveal.js` | Scroll-linked word reveal, loaded on every page. Add `data-reveal` to any large statement paragraph and its words light up in reading order as it scrolls into view (and dim again on the way back up). Optional `data-reveal-dim="#d2d2d7"` sets the unlit colour; by default it is the text's own colour at a fifth strength. Text shows in full with no JavaScript or with reduce-motion on. After swapping content in by script, it re-splits by itself; `window.MKDReveal.refresh()` forces it. |
 | `brand/` | Fixed site photography. |
 | `uploads/` | Photos uploaded from the admin. |
 | `content/products/*.json` | One file per product (written by the admin). |

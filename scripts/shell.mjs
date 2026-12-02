@@ -49,6 +49,7 @@ ${body}
 ${deep ? deeper(footer) : footer}
 
 <script src="${p}site.js"></script>
+<script src="${p}reveal.js" defer></script>
 <script src="${p}cart.js"></script>
 ${scripts.map((s) => `<script src="${p}${s}"></script>`).join("\n")}
 </body>
