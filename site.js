@@ -179,16 +179,52 @@
     ["Mogra", "मोगरा", "Jasmine", [1,1,0], "The fullness of jasmine after dusk, kept bright rather than sugary."],
     ["Gulab", "गुलाब", "Rose", [1,1,1], "A deeper Indian rose: petal, preserve and a soft sweetness that stays close."],
     ["Greenwood", "ग्रीनवुड", "Vetiver and cedar", [1,1,0], "Dry vetiver root, cedar and green herbs. A bridge between the mandir and the living room."],
-    ["Rajnigandha", "रजनीगंधा", "Tuberose", [0,1,0], "Creamy white petals with a green edge. A night flower that doesn't need volume."],
-    ["Agarwood", "अगरवुड", "Oud and resinous wood", [0,0,1], "Dark wood, resin and leathered warmth, kept for Sacred Selections."],
+    ["Rajnigandha", "रजनीगंधा", "Tuberose", [1,1,0], "Creamy white petals with a green edge. A night flower that doesn't need volume."],
+    ["Agarwood", "अगरवुड", "Oud and resinous wood", [0,1,1], "Dark wood, resin and leathered warmth, kept for Sacred Selections."],
     ["Ziyarat", "ज़ियारत", "Attar and oud", [1,1,1], "Oud, rose and amber in the tradition of attar and bakhoor."],
     ["Kesar Chandan", "केसर चंदन", "Saffron and sandalwood", [0,1,1], "Saffron laid across sandalwood: warm, dry and quietly rich."],
-    ["Loban", "लोबान", "Benzoin resin", [0,1,1], "Balsamic resin with a vanilla smoke. The familiar act of clearing a room."],
-    ["Sai Shraddha", "साईं श्रद्धा", "Devotional floral", [1,0,0], "A soft floral that sits gently through the long rhythm of daily worship."],
+    ["Loban", "लोबान", "Benzoin resin", [1,1,1], "Balsamic resin with a vanilla smoke. The familiar act of clearing a room."],
+    ["Sai Shraddha", "साईं श्रद्धा", "Devotional floral", [1,1,0], "A soft floral that sits gently through the long rhythm of daily worship."],
     ["Vrindavan Flora", "वृंदावन फ्लोरा", "Green floral", [1,1,0], "Marigold and tulsi over a fresh green top, drawn from flowers of offering."],
-    ["Panadi Darbar", "पनाडी दरबार", "Herbal blend", [1,0,0], "A herb-forward daily blend, steady from the first stick to the last."]
+    ["Panadi Darbar", "पनाडी दरबार", "Herbal blend", [1,1,0], "A herb-forward daily blend, steady from the first stick to the last."]
   ];
   var BRANDS = ["Tiranga", "Sacred", "Sacred Selections"];
+  // One picture per note: real photos from the product shoot where we have them; otherwise the pack itself
+  // ("pack" shows it on ivory, uncropped). Swap a path here when a new lifestyle photo arrives.
+  var U = "uploads/products/";
+  var PICS = {
+    "Chandan": [U + "sacred-chandan-premium-dhoop-sticks-jar-75-gram-shoot-5.webp", "Sacred Chandan dhoop sticks on a wooden board with sandalwood logs and turmeric", "50% 50%"],
+    "Mogra": [U + "sacred-mogra-premium-dhoop-sticks-jar-75-gram-shoot-4.webp", "Sacred Mogra dhoop sticks on a wooden board with fresh white flowers", "50% 50%"],
+    "Gulab": [U + "sacred-gulab-premium-dhoop-sticks-10-sticks-shoot-1.webp", "Sacred Gulab dhoop sticks with rose petals and a brass diya", "50% 74%"],
+    "Greenwood": [U + "sacred-greenwood-premium-incense-sticks-family-pack-240-gram.webp", "Sacred Green Wood incense sticks pack", "", "pack"],
+    "Rajnigandha": [U + "tiranga-rajnigandha-premium-agarbatti-pouch-21-gram.webp", "Tiranga Rajnigandha agarbatti pack with tuberose flowers", "", "pack"],
+    "Agarwood": [U + "sacred-agarwood-premium-incense-sticks-family-pack-240-gram.webp", "Sacred Agar Wood incense sticks pack", "", "pack"],
+    "Ziyarat": [U + "sacred-ziyarat-incense-sticks-eco-pack-100-gram.webp", "Tiranga Ziyarat incense sticks pack", "", "pack"],
+    "Kesar Chandan": [U + "sacred-mysore-chandan-premium-dhoop-sticks-jar-75-gram-shoot-5.webp", "Sandalwood dhoop sticks on a wooden board with sandalwood logs", "50% 50%"],
+    "Loban": [U + "tiranga-loban-cup-6-cups-shoot-4.webp", "Tiranga Loban cups on a wooden board with loban resin", "50% 50%"],
+    "Sai Shraddha": [U + "sacred-sai-shraddha-premium-dhoop-sticks-jar-75-gram-shoot-4.webp", "Sacred Sai Shraddha dhoop sticks with marigolds, roses and white flowers", "50% 50%"],
+    "Vrindavan Flora": [U + "sacred-vrindavan-flora-premium-incense-sticks-family-pack-240-gram.webp", "Sacred Vrindavan Flora incense sticks pack", "", "pack"],
+    "Panadi Darbar": [U + "sacred-panadi-darbar-premium-incense-sticks-family-pack-240-gram.webp", "Sacred Panadi Darbar incense sticks pack", "", "pack"]
+  };
+  var picBox = $(".library-image"), pic = picBox && $("img", picBox), picToken = 0;
+  var showPic = function (name) {
+    var p = PICS[name];
+    if (!p || !pic || pic.getAttribute("src") === p[0]) return;
+    var token = ++picToken;
+    var apply = function () {
+      if (token !== picToken) return;
+      pic.src = p[0]; pic.alt = p[1]; pic.style.objectPosition = p[2] || "";
+      picBox.classList.toggle("is-pack", p[3] === "pack");
+      pic.classList.remove("is-fading");
+    };
+    if (reduceMotion) { apply(); return; }
+    pic.classList.add("is-fading");
+    var pre = new Image(), ready = false, faded = false;
+    var go = function () { if (ready && faded) apply(); };
+    pre.onload = pre.onerror = function () { ready = true; go(); };
+    setTimeout(function () { faded = true; go(); }, 220);
+    pre.src = p[0];
+  };
   var list = $("[data-note-list]");
   if (list) {
     var devBox = $("[data-note-dev]");
@@ -209,6 +245,7 @@
         shop.href = "selections.html";
         shop.textContent = "Find it in Sacred Selections";
       }
+      showPic(n[0]);
       devBox.classList.add("is-swapping");
       setTimeout(function () { $("b", devBox).textContent = n[1]; devBox.classList.remove("is-swapping"); }, reduceMotion ? 0 : 220);
     };
@@ -391,11 +428,38 @@
   // Global: background drifts, route draws from Kanpur outwards.
   var bg = $("[data-parallax]");
   if (bg) gsap.fromTo(bg, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: bg.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
-  var route = $("[data-route]");
-  if (route) {
-    var len = route.getTotalLength();
-    gsap.fromTo(route, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: route.closest(".route"), start: "top 85%", end: "top 35%", scrub: true } });
-  }
+  // Journey: on wide screens the section holds still while the line draws from stop to stop;
+  // on phones the stops are a vertical list and the line fills down it.
+  mm.add("(min-width: 900px)", function () {
+    var sec = $(".global"), segs = $$("[data-route-seg]"), dots = $$("[data-route-dot]"), stops = $$("[data-route-stop]");
+    if (!sec || !segs.length) return;
+    sec.classList.add("is-pinned");
+    segs.forEach(function (s) { var l = s.getTotalLength(); gsap.set(s, { strokeDasharray: l, strokeDashoffset: l }); });
+    gsap.set(dots.slice(1), { attr: { r: 4 }, opacity: 0.45 });
+    gsap.set(stops.slice(1), { opacity: 0.25, y: 10 });
+    var tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: {
+      trigger: sec, start: "top top", pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1,
+      end: function () { return "+=" + Math.round(window.innerHeight * (0.55 * segs.length + 0.5)); }
+    } });
+    tl.to({}, { duration: 0.35 });
+    segs.forEach(function (s, i) {
+      var last = i === segs.length - 1;
+      tl.to(s, { strokeDashoffset: 0, duration: 1 });
+      tl.to(dots[i + 1], { attr: { r: last ? 9 : 7 }, opacity: 1, duration: 0.3, ease: "back.out(3)" }, ">-0.08");
+      tl.to(stops[i + 1], { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, "<");
+      tl.to({}, { duration: 0.25 });
+    });
+    tl.to({}, { duration: 0.35 });
+    return function () { sec.classList.remove("is-pinned"); };
+  });
+  mm.add("(max-width: 899px)", function () {
+    var list = $(".route-stops");
+    if (!list) return;
+    gsap.fromTo(list, { "--fill": 0 }, { "--fill": 1, ease: "none", scrollTrigger: { trigger: list, start: "top 78%", end: "bottom 55%", scrub: true } });
+    $$("[data-route-stop]", list).forEach(function (li) {
+      gsap.fromTo(li, { opacity: 0.3 }, { opacity: 1, ease: "none", scrollTrigger: { trigger: li, start: "top 82%", end: "top 62%", scrub: true } });
+    });
+  });
 
   // Products: Devanagari word drifts up slightly inside each card.
   $$(".product:not(.product-kit) .dev").forEach(function (el) {

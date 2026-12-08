@@ -330,22 +330,6 @@ collections:
                   - { label: Price, name: price, widget: string, required: false }
                   - { label: Photo, name: image, widget: image, required: false }
                   - { label: Link, name: link, widget: string, required: false, hint: "/products.html#product-file-name opens that product on the products page; a store link works too." }
-          - label: How it's made
-            name: making
-            widget: object
-            collapsed: true
-            fields:
-              - { label: Heading, name: heading, widget: string, required: false }
-              - { label: Intro, name: lede, widget: text, required: false }
-              - label: Steps
-                name: steps
-                widget: list
-                summary: "{{fields.title}}"
-                fields:
-                  - { label: Step name, name: title, widget: string }
-                  - { label: Text, name: text, widget: text, required: false }
-                  - { label: Photo, name: image, widget: image, required: false }
-                  - { label: What the photo shows, name: alt, widget: string, required: false }
           - label: The Sacred Thought section
             name: thought
             widget: object
@@ -397,7 +381,7 @@ collections:
             fields:
               - { label: Heading, name: heading, widget: string, required: false }
               - { label: Intro, name: lede, widget: text, required: false }
-          - label: Built across India band
+          - label: Built across India (the journey line)
             name: global
             widget: object
             collapsed: true
@@ -405,6 +389,15 @@ collections:
               - { label: Heading, name: heading, widget: string, required: false }
               - { label: Text, name: text, widget: text, required: false }
               - { label: Background photo, name: image, widget: image, required: false }
+              - label: Stops on the line
+                name: stops
+                widget: list
+                summary: "{{fields.year}} · {{fields.place}}"
+                hint: "The line draws from the first stop to the last as visitors scroll. Five or six stops read best."
+                fields:
+                  - { label: Year or label, name: year, widget: string, hint: "1965, Today, Next" }
+                  - { label: Place or milestone, name: place, widget: string }
+                  - { label: Short line, name: text, widget: string, required: false }
           - label: Partner with us
             name: partner
             widget: object

@@ -143,6 +143,31 @@
     </div>
   </section>
 
+  <!-- JOURNEY: the line draws from Kanpur to the world, stop by stop, as you scroll (stops come from home.json) -->
+  <section class="global" id="journey" aria-labelledby="global-title">
+    <img data-cms-src="global.image" src="brand/plant-road.webp" alt="" data-parallax loading="lazy">
+    <div class="wrap global-inner">
+      <h2 id="global-title" data-cms="global.heading">Built across India. Now leaving home.</h2>
+      <p data-reveal data-reveal-dim="rgba(255, 255, 255, .3)" data-cms="global.text">Sacred Selections carries six decades of making into our first international collection.</p>
+      <div class="route" data-route>
+        <svg viewBox="0 0 1000 120" fill="none" aria-hidden="true">
+          <path class="route-track" d="M10 96 C 255 96, 255 44, 500 44 C 745 44, 745 30, 990 30" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 8"/>
+          <path data-route-seg d="M10 96 C 255 96, 255 44, 500 44" stroke="#f0a020" stroke-width="3" stroke-linecap="round"/>
+          <path data-route-seg d="M500 44 C 745 44, 745 30, 990 30" stroke="#f0a020" stroke-width="3" stroke-linecap="round"/>
+          <circle data-route-dot cx="10" cy="96" r="7" fill="#ffffff"/>
+          <circle data-route-dot cx="500" cy="44" r="7" fill="#ffffff"/>
+          <circle data-route-dot cx="990" cy="30" r="8" fill="#f0a020"/>
+        </svg>
+        <ol class="route-stops">
+          <li data-route-stop style="--x: 1%"><b>Kanpur</b></li>
+          <li data-route-stop style="--x: 50%"><b>500+ cities in India</b></li>
+          <li data-route-stop style="--x: 99%"><b>The world</b></li>
+        </ol>
+      </div>
+      <a class="btn btn-ghost" href="selections.html">Discover Sacred Selections</a>
+    </div>
+  </section>
+
   <!-- STORY: horizontal timeline, pinned and scrubbed on desktop, swipeable on phones -->
   <section class="story" id="story" aria-labelledby="story-title">
     <div class="story-track" data-story-track>
@@ -152,7 +177,7 @@
         <p class="story-hint">Swipe to follow the story</p>
       </div>
       <article class="story-panel">
-        <figure><img src="brand/story-1965.webp" alt="A printer feeding card into a hand-fed platen press, with stacks of printed cartons on the table" loading="lazy"></figure>
+        <figure><img src="brand/story-1965-carton.webp" alt="Print artwork for a Tiranga and Sacred agarbatti carton, with its fold flaps and crop marks" loading="lazy"></figure>
         <div class="story-copy">
           <span class="story-year">1965</span>
           <h3>A print and box unit</h3>
@@ -160,7 +185,7 @@
         </div>
       </article>
       <article class="story-panel">
-        <figure><img src="brand/story-1995.webp" alt="Two women rolling incense paste onto bamboo sticks in a small agarbatti unit" loading="lazy"></figure>
+        <figure><img src="brand/story-1995-tiranga.webp" alt="A Tiranga havan cup carton on a wooden board with brass diyas, marigolds and resin" loading="lazy"></figure>
         <div class="story-copy">
           <span class="story-year">1995</span>
           <h3>Tiranga is born</h3>
@@ -285,6 +310,12 @@
           <span class="btn btn-diwali" data-after-diwali-text="See poojan kits">See the Diwali kit</span>
         </a>
       </div>
+      <div class="standards">
+        <div><h4>Hand-rolled</h4><p>Every stick starts in human hands.</p></div>
+        <div><h4>Natural ingredients</h4><p>Fragrance-led formulas without chemical shortcuts.</p></div>
+        <div><h4>Made in-house</h4><p>Formula to carton, under one roof.</p></div>
+        <div><h4>Built for partners</h4><p>Distribution, export and private label from the same plants.</p></div>
+      </div>
     </div>
   </section>
 
@@ -323,53 +354,6 @@
           </span>
           <span class="kit-alt-price" data-cms="diwali.mini.price">₹449</span>
         </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- MAKING: the picture changes as each step scrolls into place -->
-  <section class="making" id="making" aria-labelledby="making-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="making-title" data-cms="making.heading">How a stick is made</h2>
-        <p class="lede" data-cms="making.lede">Every stick passes through four stages and many pairs of hands before the carton closes.</p>
-      </div>
-      <div class="making-grid">
-        <div class="making-media" aria-hidden="true">
-          <img src="brand/make-roll.webp" alt="" class="is-active" data-step-img="0">
-          <img src="brand/make-rest.webp" alt="" data-step-img="1">
-          <img src="brand/make-fragrance.webp" alt="" data-step-img="2">
-          <img src="brand/make-pack.webp" alt="" data-step-img="3">
-          <div class="making-progress"><i data-step-progress></i></div>
-        </div>
-        <ol class="making-steps">
-          <li class="making-step is-active" data-step="0">
-            <img src="brand/make-roll.webp" alt="Hands rolling incense masala onto bamboo" loading="lazy">
-            <span class="num">1</span><h3>Roll</h3>
-            <p>Women artisans roll the masala onto bamboo by hand. Over a thousand of them work with us across our units.</p>
-          </li>
-          <li class="making-step" data-step="1">
-            <img src="brand/make-rest.webp" alt="Rolled incense sticks drying on trays in a rack room" loading="lazy">
-            <span class="num">2</span><h3>Rest</h3>
-            <p>Sticks dry on racks batch by batch, until each one burns evenly from tip to end.</p>
-          </li>
-          <li class="making-step" data-step="2">
-            <img src="brand/make-fragrance.webp" alt="A perfumer pouring fragrance oil over a tray of incense sticks" loading="lazy">
-            <span class="num">3</span><h3>Fragrance</h3>
-            <p>Each batch is perfumed in Kanpur to the house formula, the way it has been since 1995.</p>
-          </li>
-          <li class="making-step" data-step="3">
-            <img src="brand/make-pack.webp" alt="Women counting incense sticks into cartons at a packing table" loading="lazy">
-            <span class="num">4</span><h3>Pack</h3>
-            <p>Sticks are checked, counted and packed in our own units, then sent to distributors in 500+ cities.</p>
-          </li>
-        </ol>
-      </div>
-      <div class="standards">
-        <div><h4>Hand-rolled</h4><p>Every stick starts in human hands.</p></div>
-        <div><h4>Natural ingredients</h4><p>Fragrance-led formulas without chemical shortcuts.</p></div>
-        <div><h4>Made in-house</h4><p>Formula to carton, under one roof.</p></div>
-        <div><h4>Built for partners</h4><p>Distribution, export and private label from the same plants.</p></div>
       </div>
     </div>
   </section>
@@ -459,7 +443,7 @@
       </div>
       <div class="library-stage">
         <div class="library-image">
-          <img src="brand/make-fragrance.webp" alt="Fragrance oils on the shelves of the blending room" loading="lazy">
+          <img src="uploads/products/sacred-chandan-premium-dhoop-sticks-jar-75-gram-shoot-5.webp" alt="Sacred Chandan dhoop sticks on a wooden board with sandalwood logs and turmeric" loading="lazy">
           <div class="library-dev" data-note-dev><b lang="hi">चंदन</b><span>Blended in Kanpur since 1995</span></div>
         </div>
         <div class="library-body">
@@ -473,25 +457,6 @@
           <div class="note-list" role="tablist" aria-label="Fragrances" data-note-list></div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="global" aria-labelledby="global-title">
-    <img data-cms-src="global.image" src="brand/plant-road.webp" alt="" data-parallax loading="lazy">
-    <div class="wrap global-inner">
-      <h2 id="global-title" data-cms="global.heading">Built across India. Now leaving home.</h2>
-      <p data-reveal data-reveal-dim="rgba(255, 255, 255, .3)" data-cms="global.text">Sacred Selections carries six decades of making into our first international collection.</p>
-      <div class="route" aria-hidden="true">
-        <svg viewBox="0 0 760 90" fill="none">
-          <path d="M8 70 C 160 70, 220 18, 380 18 S 600 70, 752 34" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 8"/>
-          <path data-route d="M8 70 C 160 70, 220 18, 380 18 S 600 70, 752 34" stroke="#f0a020" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="8" cy="70" r="7" fill="#ffffff"/>
-          <circle cx="380" cy="18" r="7" fill="#ffffff"/>
-          <circle cx="752" cy="34" r="8" fill="#f0a020"/>
-        </svg>
-        <div class="route-labels"><span>Kanpur</span><span>500+ cities in India</span><span>The world</span></div>
-      </div>
-      <a class="btn btn-ghost" href="selections.html">Discover Sacred Selections</a>
     </div>
   </section>
 
@@ -548,7 +513,7 @@
         <img src="brand/mkd-logo-light.svg" alt="MKD, an ISO 9001:2008 certified company" width="94" height="99">
         <p>Maa Kamakhya Darbar Fragrances makes incense by hand in Kanpur for homes across India and the world.</p>
       </div>
-      <div><h4>Company</h4><ul><li><a href="#story">Our story</a></li><li><a href="#leadership">Leadership</a></li><li><a href="#making">How it's made</a></li><li><a href="stories.html">The Sacred Thought</a></li><li><a href="#awards">Awards and media</a></li><li><a href="#partner">Partner with us</a></li><li><a href="dealers.html">Dealer login</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#story">Our story</a></li><li><a href="#leadership">Leadership</a></li><li><a href="stories.html">The Sacred Thought</a></li><li><a href="#awards">Awards and media</a></li><li><a href="#partner">Partner with us</a></li><li><a href="dealers.html">Dealer login</a></li></ul></div>
       <div><h4>Help</h4><ul><li><a href="shipping.html">Shipping &amp; delivery</a></li><li><a href="refunds.html">Returns &amp; refunds</a></li><li><a href="https://www.shiprocket.in/shipment-tracking/" target="_blank" rel="noopener">Track your order</a></li><li><a href="terms.html">Terms of sale</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="contact.html">Contact us</a></li></ul></div>
       <div><h4>Shop</h4><ul><li><a href="products.html#agarbatti">Agarbatti</a></li><li><a href="products.html#dhoopbatti">Dhoopbatti</a></li><li><a href="products.html#havan-cup">Havan cup dhoop</a></li><li><a href="products.html#jar">Jar packs</a></li><li><a href="products.html#kits">Poojan kits</a></li></ul></div>
       <div><h4>Contact</h4><ul><li><a href="mailto:contact@mkdtiranga.com">contact@mkdtiranga.com</a></li><li><a href="tel:+916389004433">+91 63890 04433</a></li><li>368, Harris Ganj, Cantt,<br>Kanpur 208004, India</li></ul></div>

@@ -2,9 +2,9 @@
 title: From a print unit to Desh ki Khushboo
 date: 2026-10-04
 category: journal
-cover: brand/story-1965.webp
-cover_alt: A printer feeding card into a hand-fed platen press, with stacks of printed cartons on the table
-cover_caption: Representative image
+cover: brand/story-1965-carton.webp
+cover_alt: Print artwork for a Tiranga and Sacred agarbatti carton, with its fold flaps and crop marks
+cover_caption: A Tiranga carton as it goes to print today.
 excerpt: How a family that printed cartons in 1965 came to make the everyday agarbatti of north India.
 ---
 Our story did not begin with fragrance. It began with cartons.

@@ -318,6 +318,14 @@ h3 { font-size: clamp(21px, 1.7vw, 26px); line-height: 1.2; }
 .library-dev b { display: block; font-family: var(--display-hi); font-weight: 500; font-size: clamp(48px, 4.6vw, 76px); line-height: 1.05; transition: opacity .3s ease, transform .4s ease; }
 .library-dev span { font-size: 16px; color: rgba(255,255,255,.82); }
 .library-dev.is-swapping b { opacity: 0; transform: translateY(14px); }
+.library-image img { transition: opacity .22s ease; }
+.library-image img.is-fading { opacity: 0; }
+/* a note without its own lifestyle photo shows its pack, whole, on ivory */
+.library-image.is-pack { background: var(--ivory-deep); }
+.library-image.is-pack img { inset: 6% 10% auto; width: 80%; height: 66%; object-fit: contain; mix-blend-mode: multiply; }
+.library-image.is-pack::after { background: linear-gradient(180deg, rgba(239,231,218,0) 58%, rgba(239,231,218,.96) 80%); }
+.library-image.is-pack .library-dev { color: var(--ink); }
+.library-image.is-pack .library-dev span { color: var(--muted); }
 .library-body { display: grid; grid-template-rows: auto 1fr; }
 .note-panel { padding: clamp(28px, 4vw, 48px); display: grid; gap: 14px; align-content: start; }
 .note-family { color: var(--kumkum); font-weight: 600; }
@@ -334,15 +342,33 @@ h3 { font-size: clamp(21px, 1.7vw, 26px); line-height: 1.2; }
 /* ---------- global ---------- */
 .global { position: relative; isolation: isolate; color: #fff; min-height: 80vh; display: flex; align-items: center; overflow: hidden; }
 .global > img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; z-index: -2; }
-.global::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(24,15,9,.88), rgba(24,15,9,.55) 55%, rgba(24,15,9,.2)); }
+.global::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(24,15,9,.88), rgba(24,15,9,.62) 55%, rgba(24,15,9,.5)); }
+@media (max-width: 899px) { .global::before { background: rgba(24,15,9,.7); } }
 .global-inner { padding-block: 140px; display: grid; gap: 22px; }
 .global h2 { max-width: 12em; }
 .global p { color: rgba(255,255,255,.82); max-width: 30em; }
-.route { width: min(760px, 100%); margin-top: 24px; }
-.route svg { width: 100%; height: auto; overflow: visible; }
-.route-labels { display: flex; justify-content: space-between; font-size: 15px; margin-top: 8px; }
-.route-labels span:nth-child(2) { text-align: center; }
-.route-labels span:last-child { text-align: right; color: var(--marigold); font-weight: 600; }
+.route { width: 100%; margin-top: 28px; }
+.route svg { display: block; width: 100%; height: auto; overflow: visible; }
+.route-stops { position: relative; list-style: none; margin: 14px 0 0; padding: 0; min-height: 7.5em; }
+.route-stops li { position: absolute; top: 0; left: var(--x); transform: translateX(-50%); width: max-content; max-width: min(15em, calc(100% / (var(--stops, 3) - 1))); text-align: center; display: grid; gap: 3px; font-size: 15px; line-height: 1.35; }
+.route-stops li:first-child { transform: none; text-align: left; left: 0; }
+.route-stops li:last-child { transform: translateX(-100%); text-align: right; left: 100%; }
+.route-stops li:last-child b { color: var(--marigold); }
+.route-year { font-family: var(--display); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--marigold); }
+.route-stops b { font-weight: 600; }
+.route-stops small { font-size: 13px; color: rgba(255,255,255,.7); }
+/* pinned on wide screens: the section holds while the line draws stop to stop */
+.global.is-pinned { min-height: 100vh; }
+.global.is-pinned .global-inner { padding-block: calc(var(--nav-h) + 48px) 64px; }
+@media (max-width: 899px) {
+  .route svg { display: none; }
+  .route-stops { min-height: 0; margin-top: 8px; padding-left: 26px; display: grid; gap: 22px; }
+  .route-stops::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: rgba(255,255,255,.25); }
+  .route-stops::after { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--marigold); transform-origin: top; transform: scaleY(var(--fill, 1)); }
+  .route-stops li, .route-stops li:first-child, .route-stops li:last-child { position: relative; left: auto; transform: none; text-align: left; max-width: none; }
+  .route-stops li::before { content: ""; position: absolute; left: -26px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+  .route-stops li:last-child::before { background: var(--marigold); }
+}
 .global .btn-ghost { color: #fff; justify-self: start; }
 
 /* ---------- partner ---------- */

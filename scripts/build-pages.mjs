@@ -5,7 +5,7 @@
  *   data-cms-src="brands.tiranga.image"   replaces an image
  *   data-cms-alt="brands.tiranga.alt"     replaces the image description
  *   data-cms-href="brands.tiranga.button_link"   replaces a link
- * Lists (hero slides, numbers, story timeline, making steps, Pushkar figures) are rebuilt
+ * Lists (hero slides, numbers, journey stops, story timeline, Pushkar figures) are rebuilt
  * from home.json with the same markup the animations expect.
  * An empty field in the admin leaves the original text in place. */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -70,6 +70,26 @@ function lists($, d) {
             <span class="num">${i + 1}</span><h3>${esc(s.title || "")}</h3>
             <p>${esc(s.text || "")}</p>
           </li>`).join("\n") + "\n        ");
+  }
+
+  // Journey line: one curve per leg between stops, so the scroll animation can draw them one by one.
+  const stops = (d.global?.stops || []).filter((s) => s && (s.year || s.place));
+  if (stops.length >= 2) {
+    const W = 1000, PAD = 10, YS = [96, 58, 82, 40, 66, 26, 74, 34];
+    const pts = stops.map((s, i) => [Math.round(PAD + (W - 2 * PAD) * i / (stops.length - 1)), i === stops.length - 1 ? 24 : YS[i % YS.length]]);
+    const leg = (a, b) => { const mx = Math.round((a[0] + b[0]) / 2); return `C ${mx} ${a[1]}, ${mx} ${b[1]}, ${b[0]} ${b[1]}`; };
+    const track = `M${pts[0][0]} ${pts[0][1]} ` + pts.slice(1).map((p, i) => leg(pts[i], p)).join(" ");
+    const last = pts.length - 1;
+    $("[data-route]").html(`
+        <svg viewBox="0 0 1000 120" fill="none" aria-hidden="true">
+          <path class="route-track" d="${track}" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 8"/>
+${pts.slice(1).map((p, i) => `          <path data-route-seg d="M${pts[i][0]} ${pts[i][1]} ${leg(pts[i], p)}" stroke="#f0a020" stroke-width="3" stroke-linecap="round"/>`).join("\n")}
+${pts.map((p, i) => `          <circle data-route-dot cx="${p[0]}" cy="${p[1]}" r="${i === last ? 8 : 7}" fill="${i === last ? "#f0a020" : "#ffffff"}"/>`).join("\n")}
+        </svg>
+        <ol class="route-stops" style="--stops: ${stops.length}">
+${stops.map((s, i) => `          <li data-route-stop style="--x: ${pts[i][0] / 10}%">${s.year ? `<span class="route-year">${esc(s.year)}</span>` : ""}<b>${esc(s.place || "")}</b>${s.text ? `<small>${esc(s.text)}</small>` : ""}</li>`).join("\n")}
+        </ol>
+      `);
   }
 
   const figures = (d.pushkar?.figures || []).filter((f) => f && filled(f.value));

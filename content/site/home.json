@@ -81,15 +81,15 @@
         "year": "1965",
         "title": "A print and box unit",
         "text": "The family learns how products are made, packed and moved across north India, one printed carton at a time.",
-        "image": "/brand/story-1965.webp",
-        "alt": "A printer feeding card into a hand-fed platen press, with stacks of printed cartons on the table"
+        "image": "/brand/story-1965-carton.webp",
+        "alt": "Print artwork for a Tiranga and Sacred agarbatti carton, with its fold flaps and crop marks"
       },
       {
         "year": "1995",
         "title": "Tiranga is born",
         "text": "Thirty years of packaging know-how becomes an incense house. The first Tiranga agarbatti leaves Kanpur.",
-        "image": "/brand/story-1995.webp",
-        "alt": "Two women rolling incense paste onto bamboo sticks in a small agarbatti unit"
+        "image": "/brand/story-1995-tiranga.webp",
+        "alt": "A Tiranga havan cup carton on a wooden board with brass diyas, marigolds and resin"
       },
       {
         "year": "Today",
@@ -167,36 +167,6 @@
       "link": "/product/sacred-mini-diwali-kit.html"
     }
   },
-  "making": {
-    "heading": "How a stick is made",
-    "lede": "Every stick passes through four stages and many pairs of hands before the carton closes.",
-    "steps": [
-      {
-        "title": "Roll",
-        "text": "Women artisans roll the masala onto bamboo by hand. Over a thousand of them work with us across our units.",
-        "image": "/brand/make-roll.webp",
-        "alt": "Hands rolling incense masala onto bamboo"
-      },
-      {
-        "title": "Rest",
-        "text": "Sticks dry on racks batch by batch, until each one burns evenly from tip to end.",
-        "image": "/brand/make-rest.webp",
-        "alt": "Rolled incense sticks drying on trays in a rack room"
-      },
-      {
-        "title": "Fragrance",
-        "text": "Each batch is perfumed in Kanpur to the house formula, the way it has been since 1995.",
-        "image": "/brand/make-fragrance.webp",
-        "alt": "A perfumer pouring fragrance oil over a tray of incense sticks"
-      },
-      {
-        "title": "Pack",
-        "text": "Sticks are checked, counted and packed in our own units, then sent to distributors in 500+ cities.",
-        "image": "/brand/make-pack.webp",
-        "alt": "Women counting incense sticks into cartons at a packing table"
-      }
-    ]
-  },
   "thought": {
     "kicker": "The Sacred Thought",
     "heading": "Tiranga is all about the people",
@@ -241,7 +211,34 @@
   "global": {
     "heading": "Built across India. Now leaving home.",
     "text": "Sacred Selections carries six decades of making into our first international collection.",
-    "image": "/brand/plant-road.webp"
+    "image": "/brand/plant-road.webp",
+    "stops": [
+      {
+        "year": "1965",
+        "place": "Kanpur",
+        "text": "A print and box unit"
+      },
+      {
+        "year": "1995",
+        "place": "Tiranga",
+        "text": "The first agarbatti leaves Kanpur"
+      },
+      {
+        "year": "2017",
+        "place": "India's Most Trusted Brand",
+        "text": "For Tiranga Agarbatti"
+      },
+      {
+        "year": "Today",
+        "place": "500+ cities in India",
+        "text": "Ten plants, 13 million sticks a day"
+      },
+      {
+        "year": "Next",
+        "place": "The world",
+        "text": "Sacred Selections"
+      }
+    ]
   },
   "partner": {
     "heading": "Partner with us",
