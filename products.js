@@ -188,7 +188,7 @@
     search.value = ""; sortSel.value = "featured"; stockBox.checked = false; setCat("all", true);
   });
 
-  // the photoshoot picture fades in on hover (loaded only when someone points at the card)
+  // the second picture (the clean packshot, for products that lead with a shoot photo) fades in on hover, loaded only when someone points at the card
   grid.addEventListener("mouseover", function (e) {
     var v = e.target.closest && e.target.closest(".pcard-visual[data-hover]");
     if (!v || v.querySelector(".pcard-alt")) return;

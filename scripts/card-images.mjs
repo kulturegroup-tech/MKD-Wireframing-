@@ -17,7 +17,7 @@ const W = 720, H = 900;          // 4:5, matches .pcard-visual
 const AREA = 0.30;               // a pack covers about this share of the tile...
 const MAX_W = 0.86, MAX_H = 0.78; // ...but never more of its width or height than this
 const MAX_UPSCALE = 1.5;
-const VERSION = "cards-v2";
+const VERSION = "cards-v3";
 const CACHE = join(ROOT, "node_modules", ".cache", "mkd-cards");
 
 /** Is the picture's edge one plain colour? Returns that colour, or null. */
@@ -55,36 +55,42 @@ async function photoTile(input) {
     .resize(W, H, { fit: "cover", position: sharp.strategy.attention }).webp({ quality: 82 }).toBuffer();
 }
 
-/** products: readProducts() output (each with id, card, cardSrc). Returns how many cards exist. */
+/** products: readProducts() output (each with card/cardSrc/cardShoot and hover/hoverSrc/hoverShoot).
+ *  Shoot photos are always cut to fill the card; packshots on a plain background sit inside it. */
 export async function buildCardImages(products) {
   const out = join(DIST, "uploads", "products", "cards");
   mkdirSync(out, { recursive: true });
   mkdirSync(CACHE, { recursive: true });
-  let made = 0, cached = 0, failed = [];
-  await Promise.all(products.filter((p) => p.card && p.cardSrc).map(async (p) => {
-    const src = join(ROOT, p.cardSrc);
-    const dst = join(DIST, p.card);
-    if (!existsSync(src)) { failed.push(p.id); return; }
+  const jobs = [];
+  for (const p of products) {
+    if (p.card && p.cardSrc) jobs.push({ src: p.cardSrc, dst: p.card, shoot: p.cardShoot });
+    if (p.hover && p.hoverSrc) jobs.push({ src: p.hoverSrc, dst: p.hover, shoot: p.hoverShoot });
+  }
+  let made = 0, cached = 0;
+  const failed = [];
+  await Promise.all(jobs.map(async (j) => {
+    const src = join(ROOT, j.src);
+    const dst = join(DIST, j.dst);
+    if (!existsSync(src)) { failed.push(j); return; }
     const input = readFileSync(src);
-    const key = createHash("sha1").update(VERSION).update(input).digest("hex");
+    const key = createHash("sha1").update(VERSION).update(j.shoot ? "shoot" : "auto").update(input).digest("hex");
     const hit = join(CACHE, `${key}.webp`);
     if (existsSync(hit)) { copyFileSync(hit, dst); cached++; return; }
     try {
-      const bg = await plainEdge(input);
+      const bg = j.shoot ? null : await plainEdge(input);
       const buf = (bg && (await packTile(input, bg))) || (await photoTile(input));
       await sharp(buf).toFile(hit);
       copyFileSync(hit, dst);
       made++;
     } catch (e) {
-      failed.push(p.id);
+      failed.push(j);
     }
   }));
   // never leave a card without a picture: fall back to the original file
-  for (const id of failed) {
-    const p = products.find((x) => x.id === id);
-    if (p && p.cardSrc && existsSync(join(ROOT, p.cardSrc))) {
-      try { await sharp(join(ROOT, p.cardSrc)).resize(W, H, { fit: "cover" }).webp({ quality: 82 }).toFile(join(DIST, p.card)); } catch { /* left to the browser's alt text */ }
+  for (const j of failed) {
+    if (existsSync(join(ROOT, j.src))) {
+      try { await sharp(join(ROOT, j.src)).resize(W, H, { fit: "cover" }).webp({ quality: 82 }).toFile(join(DIST, j.dst)); } catch { /* left to the browser's alt text */ }
     }
   }
-  return { made, cached, failed: failed.length };
+  return { made, cached, failed: failed.length, cards: jobs.length };
 }

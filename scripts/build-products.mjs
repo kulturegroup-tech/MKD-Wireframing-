@@ -3,7 +3,7 @@
  *   -> dist/shop.json       delivery charges, COD and other shop settings
  *   -> dist/product/<file name>.html   one page per product, with Add to cart
  *   -> dist/_redirects      old store links forward to the new product pages */
-import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync, openSync, readSync, closeSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, CONTENT, DIST, DOMAIN, readJson, listFiles, rel, esc } from "./lib.mjs";
 import { pageShell } from "./shell.mjs";
@@ -42,6 +42,22 @@ const TODAY = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const num = (v) => (v === "" || v === null || v === undefined || isNaN(+v) ? null : +v);
 // photoshoot pictures (…-shoot-N.webp) fill their frame; older white-background packshots sit inside it
 const isShoot = (src) => /-shoot-\d+\.\w+$/.test(String(src || ""));
+// width and height from a WebP header (no decoding), so the shop can prefer upright shoot photos for its 4:5 cards
+function webpSize(src) {
+  let fd;
+  try {
+    fd = openSync(join(ROOT, src), "r");
+    const b = Buffer.alloc(30);
+    readSync(fd, b, 0, 30, 0);
+    if (b.toString("ascii", 0, 4) !== "RIFF" || b.toString("ascii", 8, 12) !== "WEBP") return null;
+    const kind = b.toString("ascii", 12, 16);
+    if (kind === "VP8X") return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (kind === "VP8 ") return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    if (kind === "VP8L") { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >>> 14) & 0x3fff) + 1]; }
+    return null;
+  } catch { return null; } finally { if (fd !== undefined) closeSync(fd); }
+}
+const upright = (src) => { const d = webpSize(src); return !!d && d[1] >= d[0]; };
 const yes = (v, dflt = true) => (v === undefined || v === null || v === "" ? dflt : v === true || v === "true");
 const inr = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
@@ -60,9 +76,14 @@ function normalise(p, id) {
   // a seasonal product (Diwali kit, Holi kit) stops being featured and drops its badge once its season ends
   const seasonUntil = /^\d{4}-\d{2}-\d{2}/.test(String(p.season_until || "")) ? String(p.season_until).slice(0, 10) : "";
   const seasonOver = !!seasonUntil && TODAY > seasonUntil;
-  // shop cards use a normalised copy of the packshot (scripts/card-images.mjs); photoshoot pictures show on hover
-  const cardSrc = images.find((src) => !isShoot(src)) || images[0] || null;
-  const hover = images.find(isShoot) || null;
+  // Shop cards lead with a photoshoot picture when the product has one (an upright one first, it fills the 4:5 card);
+  // the clean packshot shows on hover. Products without shoot photos keep the packshot. Both are cut to 4:5 by
+  // scripts/card-images.mjs.
+  const shoots = images.filter(isShoot);
+  const packSrc = images.find((src) => !isShoot(src)) || null;
+  const shootCard = shoots.find(upright) || shoots[0] || null;
+  const cardSrc = shootCard || packSrc || images[0] || null;
+  const hoverSrc = shootCard ? (packSrc || shoots.find((src) => src !== shootCard) || null) : null;
   // sizes/packs: a list in the admin, or the single price on the product
   let variants = (Array.isArray(p.variants) ? p.variants : [])
     .map((v) => ({ label: String(v?.label || "").trim(), price: num(v?.price), mrp: num(v?.mrp), inStock: productInStock && yes(v?.in_stock) }))
@@ -76,7 +97,8 @@ function normalise(p, id) {
   return {
     id, name: p.name, hindi: p.hindi || "", brand: p.brand || "Tiranga", category,
     format: p.format || "", description: p.description || "", badge: seasonOver ? "" : (p.badge || "").trim(), seasonUntil,
-    image: images[0] || null, images, card: cardSrc ? `uploads/products/cards/${id}.webp` : null, cardSrc, hover: hover && hover !== cardSrc ? hover : null, pack: !!p.packshot && !isShoot(images[0]), packshots: !!p.packshot, shoot: images.some(isShoot),
+    image: images[0] || null, images, card: cardSrc ? `uploads/products/cards/${id}.webp` : null, cardSrc, cardShoot: isShoot(cardSrc),
+    hover: hoverSrc ? `uploads/products/cards/${id}-alt.webp` : null, hoverSrc, hoverShoot: isShoot(hoverSrc), pack: !!p.packshot && !isShoot(images[0]), packshots: !!p.packshot, shoot: images.some(isShoot),
     url: `product/${id}.html`,
     variants,
     price: cheapest ? { amount: cheapest.price, regular: variants.length === 1 ? cheapest.mrp : null, currency: "INR", from: variants.length > 1 || !!p.price_from } : null,
@@ -132,7 +154,8 @@ export function readProducts() {
   // what can be bought before what is sold out, Tiranga before Sacred, then by name
   const catIndex = (s) => CATEGORIES.findIndex((c) => c.slug === s);
   const brandIndex = (b) => (b === "Tiranga" ? 0 : 1);
-  products.sort((a, b) => (b.featured - a.featured) || (a.order - b.order) || (catIndex(a.category) - catIndex(b.category))
+  // after the admin's own order, products with photoshoot pictures come first, so the top of the shop reads as one shoot
+  products.sort((a, b) => (b.featured - a.featured) || (a.order - b.order) || (b.shoot - a.shoot) || (catIndex(a.category) - catIndex(b.category))
     || (b.inStock - a.inStock) || (brandIndex(a.brand) - brandIndex(b.brand)) || a.name.localeCompare(b.name));
   return products;
 }
@@ -256,7 +279,7 @@ export function buildProducts() {
     phone: shop.phone, whatsapp: shop.whatsapp, dispatch_note: shop.dispatch_note, delivery_note: shop.delivery_note,
     order_email: shop.order_email,
   };
-  const out = products.map(({ oldUrl, order, published, trade, carton, unit, cardSrc, ...p }) => p);
+  const out = products.map(({ oldUrl, order, published, trade, carton, unit, cardSrc, cardShoot, hoverSrc, hoverShoot, ...p }) => p);
   const page = (readJson(join(CONTENT, "site", "home.json"), {}) || {}).products_page || {};
   const editorial = (Array.isArray(page.editorial) ? page.editorial : [])
     .filter((e) => e && e.image && e.heading)
