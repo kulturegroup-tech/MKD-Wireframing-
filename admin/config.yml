@@ -111,7 +111,7 @@ collections:
       - { label: In stock, name: in_stock, widget: boolean, default: true, required: false, hint: Turn off to show the product as Sold out. }
       - { label: Old store link, name: old_url, widget: string, required: false, hint: "The product's address on the old WooCommerce store, so that link (and its Google ranking) forwards here. For example: https://tirangaagarbatti.com/product/…/" }
       - { label: Card badge, name: badge, widget: string, required: false, hint: "A short label on the product card, for example Diwali, Holi or New. Leave empty for none." }
-      - { label: Featured, name: featured, widget: boolean, default: false, required: false, hint: "Featured products open the shop, in their sort order. Keep this to your current bestsellers (about 8)." }
+      - { label: Featured, name: featured, widget: boolean, default: false, required: false, hint: "Products with photoshoot pictures always open the shop; among them (and then among the rest), featured ones come first in their sort order. Keep this to your current bestsellers (about 8)." }
       - { label: Season ends, name: season_until, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "For seasonal items such as Diwali or Holi kits. After this date the product is no longer featured and its card badge is hidden. Leave empty for year-round products." }
       - { label: Sort order, name: order, widget: number, value_type: int, default: 100, required: false, hint: Lower numbers are shown first. }
       - { label: Show in the online shop, name: published, widget: boolean, default: true, hint: "Turn off for trade-only items that dealers can order but customers can't buy online." }

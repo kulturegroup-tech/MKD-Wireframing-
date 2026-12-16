@@ -154,8 +154,9 @@ export function readProducts() {
   // what can be bought before what is sold out, Tiranga before Sacred, then by name
   const catIndex = (s) => CATEGORIES.findIndex((c) => c.slug === s);
   const brandIndex = (b) => (b === "Tiranga" ? 0 : 1);
-  // after the admin's own order, products with photoshoot pictures come first, so the top of the shop reads as one shoot
-  products.sort((a, b) => (b.featured - a.featured) || (a.order - b.order) || (b.shoot - a.shoot) || (catIndex(a.category) - catIndex(b.category))
+  // Products with photoshoot pictures always lead (featured and the admin's order decide within each group),
+  // so the top rows of the shop, every category tab and search read as one shoot.
+  products.sort((a, b) => (b.shoot - a.shoot) || (b.featured - a.featured) || (a.order - b.order) || (catIndex(a.category) - catIndex(b.category))
     || (b.inStock - a.inStock) || (brandIndex(a.brand) - brandIndex(b.brand)) || a.name.localeCompare(b.name));
   return products;
 }
@@ -217,7 +218,7 @@ function productPage(p, all, shop, shell) {
       </ul>`;
 
   const related = all.filter((x) => x.id !== p.id && (x.category === p.category || x.brand === p.brand))
-    .sort((a, b) => (b.category === p.category) - (a.category === p.category) || (b.sellable - a.sellable))
+    .sort((a, b) => (b.category === p.category) - (a.category === p.category) || (b.shoot - a.shoot) || (b.sellable - a.sellable))
     .slice(0, 4);
 
   const ld = {
